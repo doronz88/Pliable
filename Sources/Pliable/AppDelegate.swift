@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         #if DEBUG
         if runDebugScript() { return }
         #endif
+        claimDefaultIfInstalledByHomebrew()
         // Launched without a file: show the Open panel instead of an empty window.
         DispatchQueue.main.async {
             if NSDocumentController.shared.documents.isEmpty {
@@ -32,6 +33,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var isDefaultPlistEditor: Bool {
         guard let url = NSWorkspace.shared.urlForApplication(toOpen: .propertyList) else { return false }
         return Bundle(url: url)?.bundleIdentifier == Bundle.main.bundleIdentifier
+    }
+
+    /// The Homebrew cask tags the bundle with this xattr (Homebrew's sandbox keeps the cask itself from changing
+    /// file associations); a tagged copy takes over property lists once, the first time it runs.
+    private func claimDefaultIfInstalledByHomebrew() {
+        let asked = "ClaimedDefaultPlistEditor"
+        guard getxattr(Bundle.main.bundlePath, "com.doronz88.pliable.make-default", nil, 0, 0, 0) >= 0,
+              !UserDefaults.standard.bool(forKey: asked) else { return }
+        UserDefaults.standard.set(true, forKey: asked)
+        if !isDefaultPlistEditor {
+            NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: .propertyList)
+        }
     }
 
     @objc func makeDefaultPlistEditor(_ sender: Any?) {

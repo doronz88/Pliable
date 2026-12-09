@@ -68,7 +68,7 @@ Or download `Pliable-<version>.zip` from [Releases](https://github.com/doronz88/
 > **System Settings → Privacy & Security → Open Anyway**, or run
 > `xattr -dr com.apple.quarantine /Applications/Pliable.app`.
 
-To open plists with Pliable by default, choose **Pliable → Make Pliable the Default Plist Editor**
+Installed with Homebrew, Pliable makes itself the default app for plists the first time you open it. Otherwise, choose **Pliable → Make Pliable the Default Plist Editor**
 (macOS asks you to confirm), or in Finder select any `.plist` → **Get Info** → **Open with: Pliable** → **Change All…**
 
 ## Usage
